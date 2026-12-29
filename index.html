@@ -352,17 +352,58 @@
           </p>
         </div>
 
-        <!-- Google Maps Direct Buttons -->
-        <div class="pt-2 border-t border-[var(--border)] flex flex-wrap gap-2">
-          <a href="https://www.google.com/maps/dir/Newark+Liberty+International+Airport,+Newark,+NJ/Washington,+DC/Harrisburg,+PA/Niagara+Falls,+ON,+Canada/Woodbury+Common+Premium+Outlets,+Central+Valley,+NY/Times+Square,+New+York,+NY/Newark+Liberty+International+Airport,+Newark,+NJ" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] hover:opacity-80 transition">
-            🗺️ 구글지도: 미동부 전체
-          </a>
-          <a href="https://www.google.com/maps/dir/Battery+Park,+New+York,+NY/Chelsea+Market,+New+York,+NY/Little+Island,+New+York,+NY/High+Line,+New+York,+NY/Edge,+Hudson+Yards,+New+York,+NY/Times+Square,+New+York,+NY/Central+Park+South,+New+York,+NY" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] hover:opacity-80 transition">
-            🗺️ 구글지도: 6일차 맨해튼
-          </a>
-          <a href="https://www.google.com/maps/dir/Times+Square,+New+York,+NY/American+Museum+of+Natural+History,+New+York,+NY/FAO+Schwarz,+Rockefeller+Plaza,+New+York,+NY/SoHo,+New+York,+NY/DUMBO,+Brooklyn,+NY" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] hover:opacity-80 transition">
-            🗺️ 구글지도: 7일차 자유추천
-          </a>
+        <!-- Google Maps Prominent Section -->
+        <div class="pt-3 border-t border-[var(--border)] space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold text-[var(--foreground)]">📱 구글 지도(Google Maps) 경로 바로 열기</h3>
+            <span class="text-xs text-[var(--muted-foreground)]">폰에서 누르면 구글지도 앱 연결</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div class="p-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] flex flex-col justify-between gap-2">
+              <div>
+                <div class="text-xs font-bold text-[var(--foreground)]">1. 미동부 전체 동선</div>
+                <div class="text-xs text-[var(--muted-foreground)] mt-0.5 leading-snug">뉴왁 → 워싱턴 → 해리스버그 → 나이아가라 → 우드버리 → 맨해튼</div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <a href="https://www.google.com/maps/dir/Newark+Liberty+International+Airport,+Newark,+NJ/Washington,+DC/Harrisburg,+PA/Niagara+Falls,+ON,+Canada/Woodbury+Common+Premium+Outlets,+Central+Valley,+NY/Times+Square,+New+York,+NY/Newark+Liberty+International+Airport,+Newark,+NJ" target="_blank" rel="noopener" class="flex-1 text-center px-2.5 py-1.5 rounded-md text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">
+                  지도 열기
+                </a>
+                <button type="button" onclick="copyMapUrl('https://www.google.com/maps/dir/Newark+Liberty+International+Airport,+Newark,+NJ/Washington,+DC/Harrisburg,+PA/Niagara+Falls,+ON,+Canada/Woodbury+Common+Premium+Outlets,+Central+Valley,+NY/Times+Square,+New+York,+NY/Newark+Liberty+International+Airport,+Newark,+NJ', this)" class="px-2 py-1.5 rounded-md text-xs border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-80 transition">
+                  복사
+                </button>
+              </div>
+            </div>
+
+            <div class="p-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] flex flex-col justify-between gap-2">
+              <div>
+                <div class="text-xs font-bold text-[var(--foreground)]">2. 6일차 맨해튼 투어</div>
+                <div class="text-xs text-[var(--muted-foreground)] mt-0.5 leading-snug">배터리파크 → 첼시마켓 → 리틀아일랜드 → 하이라인 → 엣지 → 타임스퀘어 → 센트럴파크</div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <a href="https://www.google.com/maps/dir/Battery+Park,+New+York,+NY/Chelsea+Market,+New+York,+NY/Little+Island,+New+York,+NY/High+Line,+New+York,+NY/Edge,+Hudson+Yards,+New+York,+NY/Times+Square,+New+York,+NY/Central+Park+South,+New+York,+NY" target="_blank" rel="noopener" class="flex-1 text-center px-2.5 py-1.5 rounded-md text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">
+                  지도 열기
+                </a>
+                <button type="button" onclick="copyMapUrl('https://www.google.com/maps/dir/Battery+Park,+New+York,+NY/Chelsea+Market,+New+York,+NY/Little+Island,+New+York,+NY/High+Line,+New+York,+NY/Edge,+Hudson+Yards,+New+York,+NY/Times+Square,+New+York,+NY/Central+Park+South,+New+York,+NY', this)" class="px-2 py-1.5 rounded-md text-xs border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-80 transition">
+                  복사
+                </button>
+              </div>
+            </div>
+
+            <div class="p-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] flex flex-col justify-between gap-2">
+              <div>
+                <div class="text-xs font-bold text-[var(--foreground)]">3. 7일차 뉴욕 자유추천</div>
+                <div class="text-xs text-[var(--muted-foreground)] mt-0.5 leading-snug">타임스퀘어 → 자연사박물관 → FAO 슈워츠 → 소호 → 브루클린 덤보</div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <a href="https://www.google.com/maps/dir/Times+Square,+New+York,+NY/American+Museum+of+Natural+History,+New+York,+NY/FAO+Schwarz,+Rockefeller+Plaza,+New+York,+NY/SoHo,+New+York,+NY/DUMBO,+Brooklyn,+NY" target="_blank" rel="noopener" class="flex-1 text-center px-2.5 py-1.5 rounded-md text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">
+                  지도 열기
+                </a>
+                <button type="button" onclick="copyMapUrl('https://www.google.com/maps/dir/Times+Square,+New+York,+NY/American+Museum+of+Natural+History,+New+York,+NY/FAO+Schwarz,+Rockefeller+Plaza,+New+York,+NY/SoHo,+New+York,+NY/DUMBO,+Brooklyn,+NY', this)" class="px-2 py-1.5 rounded-md text-xs border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-80 transition">
+                  복사
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -577,6 +618,16 @@
       document.getElementById('btn-eastcoast').classList.toggle('text-[var(--muted-foreground)]', !isEast);
       document.getElementById('btn-manhattan').classList.toggle('text-[var(--muted-foreground)]', isEast);
       if (!isEast) selectDay('6');
+    }
+
+    function copyMapUrl(url, btn) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(() => {
+          const orig = btn.textContent;
+          btn.textContent = '복사됨';
+          setTimeout(() => { btn.textContent = orig; }, 1500);
+        });
+      }
     }
 
     selectDay('all');
