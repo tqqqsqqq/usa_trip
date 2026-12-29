@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>뉴욕 · 미동부 9일 가족여행 동선 지도 (NEP1148)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --card: #ffffff;
+      --foreground: #0f172a;
+      --muted-foreground: #64748b;
+      --border: #e2e8f0;
+      --accent: #e0f2fe;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --chart-1: #2563eb;
+      --chart-2: #059669;
+      --chart-3: #d97706;
+      --chart-4: #7c3aed;
+      --chart-5: #db2777;
+      --success: #059669;
+      --warning: #d97706;
+      --error: #dc2626;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0b1120;
+        --card: #111827;
+        --foreground: #f1f5f9;
+        --muted-foreground: #94a3b8;
+        --border: #1f2937;
+        --accent: #1e3a5f;
+        --primary: #3b82f6;
+        --primary-foreground: #ffffff;
+        --chart-1: #60a5fa;
+        --chart-2: #34d399;
+        --chart-3: #fbbf24;
+        --chart-4: #a78bfa;
+        --chart-5: #f472b6;
+        --success: #34d399;
+        --warning: #fbbf24;
+        --error: #f87171;
+      }
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+    }
+    .day-pill[data-active="true"] {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .mode-tab[data-active="true"] {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+    }
+    .route-path {
+      transition: opacity 0.25s ease, stroke-width 0.25s ease;
+    }
+    .stop-node {
+      cursor: pointer;
+      transition: opacity 0.25s ease;
+    }
+    .stop-node:hover {
+      opacity: 1 !important;
+    }
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -28; }
+    }
+    .animated-route {
+      stroke-dasharray: 8 6;
+      animation: dashFlow 1.2s linear infinite;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-6xl mx-auto p-4 sm:p-6 space-y-5">
+    <!-- Header -->
+    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-[var(--border)]">
+      <div>
+        <div class="flex flex-wrap items-center gap-2 mb-1">
+          <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--accent)] text-[var(--foreground)]">노랑풍선 NEP1148</span>
+          <span class="px-2 py-0.5 rounded-full text-xs font-medium border border-[var(--border)] text-[var(--muted-foreground)]">2027.02.12(금) ~ 02.20(토) · 6박 9일</span>
+          <span class="px-2 py-0.5 rounded-full text-xs font-medium border border-[var(--border)] text-[var(--muted-foreground)]">5인 가족 기준</span>
+        </div>
+        <h1 class="text-xl font-bold tracking-tight">미동부 · 나이아가라 · 뉴욕 이동 동선 지도</h1>
+        <p class="text-xs text-[var(--muted-foreground)] mt-1">일차를 선택하면 해당 날짜의 버스 이동 경로, 소요 시간, 방문지 및 숙소 정보를 확인할 수 있습니다.</p>
+      </div>
+      <!-- View Mode Switcher -->
+      <div class="inline-flex rounded-lg border border-[var(--border)] p-1 bg-[var(--card)] self-start">
+        <button id="btn-eastcoast" class="mode-tab px-3 py-1.5 rounded-md text-xs font-medium transition" data-active="true" onclick="switchView('eastcoast')">
+          미동부 전체 동선
+        </button>
+        <button id="btn-manhattan" class="mode-tab px-3 py-1.5 rounded-md text-xs font-medium transition text-[var(--muted-foreground)]" data-active="false" onclick="switchView('manhattan')">
+          맨해튼 상세 (6~7일차)
+        </button>
+      </div>
+    </header>
+
+    <!-- Day Filter Bar -->
+    <div id="day-bar" class="flex items-center gap-1.5 overflow-x-auto pb-1 whitespace-nowrap">
+      <button class="day-pill px-3 py-1.5 rounded-full text-xs font-medium border border-[var(--border)] bg-[var(--card)] transition" data-day="all" data-active="true" onclick="selectDay('all')">전체 보기</button>
+      <button class="day-pill px-3 py-1.5 rounded-full text-xs font-medium border border-[var(--border)] bg-[var(--card)] transition" data-day="1" onclick="selectDay('1')">1일차 (입국)</button>
+      <button class="day-pill px-3 py-1.5 rounded-full text-xs font-medium border border-[var(--border)] bg-[var(--card)] transition" data-day="2" onclick="selectDay('2')">2일차 (워싱턴)</button>
+      <button class="day-pill px-3 py-1.5 rounded-full text-xs font-medium border border-[var(--border)] bg-[var(--card)] transition" data-day="3" onclick="selectDay('3')">3일차 (나이아가라)</button>
+      <button class="day-pill px-3 py-1.5 rounded-full text-xs font-medium border border-[var(--border)] bg-[var(--card)] transition" data-day="4" onclick="selectDay('4')">4일차 (폭포자유/토론토)</button>
+      <button class="day-pill px-3 py-1.5 rounded-full text-xs font-medium border border-[var(--border)] bg-[var(--card)] transition" data-day="5" onclick="selectDay('5')">5일차 (우드버리)</button>
+      <button class="day-pill px-3 py-1.5 rounded-full text-xs font-medium border border-[var(--border)] bg-[var(--card)] transition" data-day="6" onclick="selectDay('6')">6일차 (맨해튼 투어+숙박)</button>
+      <button class="day-pill px-3 py-1.5 rounded-full text-xs font-medium border border-[var(--border)] bg-[var(--card)] transition" data-day="7" onclick="selectDay('7')">7일차 (뉴욕 전일자유)</button>
+    </div>
+
+    <!-- Main Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <!-- Map Card -->
+      <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 space-y-3">
+        <!-- East Coast Map View -->
+        <div id="view-eastcoast" class="space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+            <span class="font-medium text-[var(--foreground)]">미동부 · 캐나다 국경 순환 동선 (총 3일 장거리 이동)</span>
+            <div class="flex items-center gap-3">
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:var(--chart-1)"></span>핵심 이동</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:var(--chart-2)"></span>뉴욕/숙박</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:var(--chart-4)"></span>선택(4일차)</span>
+            </div>
+          </div>
+
+          <div class="w-full overflow-x-auto rounded-lg border border-[var(--border)] bg-[var(--background)]">
+            <svg id="eastcoast-svg" viewBox="0 0 760 470" class="w-full min-w-[540px] h-auto block" role="img" aria-label="미동부 전체 이동 동선 지도">
+              <defs>
+                <marker id="arrow-main" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--chart-1)" />
+                </marker>
+                <marker id="arrow-ny" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--chart-2)" />
+                </marker>
+                <marker id="arrow-opt" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--chart-4)" />
+                </marker>
+              </defs>
+
+              <!-- Water: Great Lakes & Atlantic Ocean -->
+              <path d="M 620 470 L 760 470 L 760 0 L 660 0 L 635 160 L 665 245 L 602 275 L 575 335 L 520 390 L 445 430 L 420 470 Z"
+                    fill="var(--chart-1)" fill-opacity="0.09" />
+              <path d="M 145 92 C 180 65, 290 58, 355 82 C 365 95, 310 112, 240 112 C 185 112, 148 106, 145 92 Z"
+                    fill="var(--chart-1)" fill-opacity="0.16" stroke="var(--chart-1)" stroke-opacity="0.35" stroke-width="1.2" />
+              <path d="M 40 175 C 75 140, 140 118, 175 122 C 180 135, 130 172, 70 198 C 45 205, 32 190, 40 175 Z"
+                    fill="var(--chart-1)" fill-opacity="0.16" stroke="var(--chart-1)" stroke-opacity="0.35" stroke-width="1.2" />
+
+              <!-- US / Canada Border -->
+              <path d="M 45 180 L 172 120 L 178 104 L 350 85 L 470 45 L 630 45"
+                    fill="none" stroke="var(--muted-foreground)" stroke-opacity="0.4" stroke-width="1.5" stroke-dasharray="5 5" />
+
+              <!-- Region Labels -->
+              <text x="235" y="42" fill="var(--muted-foreground)" font-size="13" font-weight="600" letter-spacing="1">CANADA (온타리오주)</text>
+              <text x="242" y="96" fill="var(--muted-foreground)" font-size="12">온타리오 호</text>
+              <text x="72" y="166" fill="var(--muted-foreground)" font-size="12">이리 호</text>
+              <text x="645" y="395" fill="var(--muted-foreground)" font-size="12">대서양</text>
+              <text x="415" y="170" fill="var(--muted-foreground)" font-size="12" opacity="0.6">NEW YORK STATE</text>
+              <text x="215" y="285" fill="var(--muted-foreground)" font-size="12" opacity="0.6">PENNSYLVANIA</text>
+
+              <!-- Routes -->
+              <path class="route-path" data-days="2" d="M 538 292 Q 465 365, 355 396"
+                    fill="none" stroke="var(--chart-1)" stroke-width="3" marker-end="url(#arrow-main)" />
+              <g class="route-path" data-days="2">
+                <rect x="422" y="346" width="84" height="22" rx="11" fill="var(--card)" stroke="var(--border)" />
+                <text x="464" y="361" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="600">2일 · 4.5h</text>
+              </g>
+
+              <path class="route-path" data-days="2" d="M 336 385 Q 332 345, 344 316"
+                    fill="none" stroke="var(--chart-1)" stroke-width="3" marker-end="url(#arrow-main)" />
+              <g class="route-path" data-days="2">
+                <rect x="275" y="335" width="54" height="22" rx="11" fill="var(--card)" stroke="var(--border)" />
+                <text x="302" y="350" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="600">2h</text>
+              </g>
+
+              <path class="route-path" data-days="3" d="M 340 294 Q 245 225, 185 128"
+                    fill="none" stroke="var(--chart-1)" stroke-width="3.5" marker-end="url(#arrow-main)" />
+              <g class="route-path" data-days="3">
+                <rect x="205" y="205" width="90" height="22" rx="11" fill="var(--card)" stroke="var(--border)" />
+                <text x="250" y="220" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="600">3일 · 약 6h</text>
+              </g>
+
+              <path class="route-path" data-days="4" d="M 170 105 Q 152 92, 152 80"
+                    fill="none" stroke="var(--chart-4)" stroke-width="2.5" stroke-dasharray="4 4" marker-end="url(#arrow-opt)" />
+              <g class="route-path" data-days="4">
+                <rect x="52" y="62" width="84" height="22" rx="11" fill="var(--card)" stroke="var(--border)" />
+                <text x="94" y="77" text-anchor="middle" fill="var(--foreground)" font-size="12">4일 · 택1</text>
+              </g>
+
+              <path class="route-path" data-days="5" d="M 190 118 Q 395 140, 560 222"
+                    fill="none" stroke="var(--chart-1)" stroke-width="3.5" marker-end="url(#arrow-main)" />
+              <g class="route-path" data-days="5">
+                <rect x="355" y="128" width="94" height="22" rx="11" fill="var(--card)" stroke="var(--border)" />
+                <text x="402" y="143" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="600">5일 · 5.5h</text>
+              </g>
+              <path class="route-path" data-days="5" d="M 566 238 Q 556 258, 548 273"
+                    fill="none" stroke="var(--chart-1)" stroke-width="2.5" marker-end="url(#arrow-main)" />
+
+              <path class="route-path" data-days="6,7" d="M 552 282 L 580 270"
+                    fill="none" stroke="var(--chart-2)" stroke-width="3.5" marker-end="url(#arrow-ny)" />
+
+              <!-- STOP NODES -->
+              <g class="stop-node" data-days="4" onclick="selectDay('4')">
+                <circle cx="150" cy="70" r="7" fill="var(--chart-4)" stroke="var(--card)" stroke-width="2" />
+                <text x="163" y="74" fill="var(--foreground)" font-size="12" font-weight="600">토론토 (4일차 선택)</text>
+              </g>
+
+              <g class="stop-node" data-days="3,4,5" onclick="selectDay('3')">
+                <circle cx="178" cy="116" r="10" fill="var(--chart-1)" stroke="var(--card)" stroke-width="2.5" />
+                <text x="178" y="120" text-anchor="middle" fill="var(--primary-foreground)" font-size="12" font-weight="700">3</text>
+                <rect x="192" y="99" width="142" height="34" rx="6" fill="var(--card)" stroke="var(--border)" />
+                <text x="200" y="114" fill="var(--foreground)" font-size="12" font-weight="700">나이아가라 폭포</text>
+                <text x="200" y="128" fill="var(--muted-foreground)" font-size="12">하얏트 폭포뷰 2연박</text>
+              </g>
+
+              <g class="stop-node" data-days="2,3" onclick="selectDay('2')">
+                <circle cx="348" cy="303" r="8" fill="var(--chart-1)" stroke="var(--card)" stroke-width="2" />
+                <text x="362" y="302" fill="var(--foreground)" font-size="12" font-weight="700">해리스버그</text>
+                <text x="362" y="317" fill="var(--muted-foreground)" font-size="12">2일차 숙박 (햄튼인)</text>
+              </g>
+
+              <g class="stop-node" data-days="2" onclick="selectDay('2')">
+                <circle cx="340" cy="400" r="10" fill="var(--chart-1)" stroke="var(--card)" stroke-width="2.5" />
+                <text x="340" y="404" text-anchor="middle" fill="var(--primary-foreground)" font-size="12" font-weight="700">2</text>
+                <rect x="200" y="390" width="128" height="36" rx="6" fill="var(--card)" stroke="var(--border)" />
+                <text x="208" y="406" fill="var(--foreground)" font-size="12" font-weight="700">워싱턴 D.C.</text>
+                <text x="208" y="421" fill="var(--muted-foreground)" font-size="12">자연사박물관·링컨</text>
+              </g>
+
+              <g class="stop-node" data-days="5" onclick="selectDay('5')">
+                <circle cx="570" cy="227" r="9" fill="var(--chart-1)" stroke="var(--card)" stroke-width="2" />
+                <text x="570" y="231" text-anchor="middle" fill="var(--primary-foreground)" font-size="12" font-weight="700">5</text>
+                <rect x="584" y="205" width="150" height="36" rx="6" fill="var(--card)" stroke="var(--border)" />
+                <text x="592" y="221" fill="var(--foreground)" font-size="12" font-weight="700">우드버리 아울렛</text>
+                <text x="592" y="236" fill="var(--muted-foreground)" font-size="12">자유쇼핑 약 3시간</text>
+              </g>
+
+              <g class="stop-node" data-days="6,7" onclick="selectDay('6')">
+                <circle cx="592" cy="268" r="11" fill="var(--chart-2)" stroke="var(--card)" stroke-width="2.5" />
+                <text x="592" y="272" text-anchor="middle" fill="var(--primary-foreground)" font-size="12" font-weight="700">6</text>
+                <rect x="608" y="253" width="142" height="38" rx="6" fill="var(--card)" stroke="var(--chart-2)" stroke-width="1.5" />
+                <text x="616" y="269" fill="var(--foreground)" font-size="12" font-weight="700">뉴욕 맨해튼 (6~7일)</text>
+                <text x="616" y="284" fill="var(--muted-foreground)" font-size="12">맨해튼1박 + 전일자유</text>
+              </g>
+
+              <g class="stop-node" data-days="1,2,5,6,7" onclick="selectDay('1')">
+                <circle cx="544" cy="286" r="9" fill="var(--chart-2)" stroke="var(--card)" stroke-width="2" />
+                <text x="544" y="290" text-anchor="middle" fill="var(--primary-foreground)" font-size="12" font-weight="700">1</text>
+                <rect x="528" y="302" width="168" height="36" rx="6" fill="var(--card)" stroke="var(--border)" />
+                <text x="536" y="318" fill="var(--foreground)" font-size="12" font-weight="700">뉴왁공항(EWR) · 뉴저지</text>
+                <text x="536" y="333" fill="var(--muted-foreground)" font-size="12">1·5일차 힐튼 계열 2박</text>
+              </g>
+            </svg>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)]">
+            💡 <strong class="text-[var(--foreground)]">5인 가족(초1) 핵심 팁:</strong> 장거리 버스 이동은 <strong class="text-[var(--foreground)]">2일차(6.5h)·3일차(6h)·5일차(5.5h)</strong> 총 3일이며, 4일차는 토론토 대신 <strong class="text-[var(--foreground)]">나이아가라 폭포 자유일정</strong>을 선택하면 하루 종일 버스 없이 쉴 수 있습니다.
+          </p>
+        </div>
+
+        <!-- Manhattan Detailed Map View -->
+        <div id="view-manhattan" class="hidden space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+            <span class="font-medium text-[var(--foreground)]">맨해튼 6일차(포함 투어) & 7일차(5인 가족 추천 자유코스)</span>
+            <div class="flex items-center gap-3">
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:var(--chart-2)"></span>6일차 포함</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:var(--chart-3)"></span>맨해튼 숙소권</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:var(--chart-5)"></span>7일차 자유추천</span>
+            </div>
+          </div>
+
+          <div class="w-full overflow-x-auto rounded-lg border border-[var(--border)] bg-[var(--background)]">
+            <svg viewBox="0 0 760 470" class="w-full min-w-[540px] h-auto block" role="img" aria-label="뉴욕 맨해튼 6~7일차 상세 지도">
+              <rect x="0" y="0" width="760" height="470" fill="var(--chart-1)" fill-opacity="0.07" />
+              <path d="M 315 20 L 445 20 L 455 150 L 448 265 L 430 345 L 385 405 L 348 415 L 325 380 L 312 260 L 305 140 Z"
+                    fill="var(--card)" stroke="var(--border)" stroke-width="2" />
+              <rect x="352" y="34" width="52" height="106" rx="4" fill="var(--chart-2)" fill-opacity="0.22" stroke="var(--chart-2)" stroke-width="1.2" />
+              <text x="378" y="92" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="600">센트럴</text>
+              <text x="378" y="106" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="600">파크</text>
+
+              <text x="238" y="210" fill="var(--muted-foreground)" font-size="12" font-weight="600">허드슨 강</text>
+              <text x="478" y="210" fill="var(--muted-foreground)" font-size="12" font-weight="600">이스트 강</text>
+
+              <circle cx="245" cy="438" r="10" fill="var(--chart-2)" fill-opacity="0.25" stroke="var(--chart-2)" stroke-width="1.5" />
+              <path d="M 342 405 Q 295 425, 258 436" fill="none" stroke="var(--chart-2)" stroke-width="2.5" stroke-dasharray="5 4" />
+              <path d="M 348 398 L 368 355 L 324 282 L 320 250 L 326 218 L 372 150"
+                    fill="none" stroke="var(--chart-2)" stroke-width="2.5" />
+
+              <g>
+                <circle cx="336" cy="78" r="7" fill="var(--chart-5)" stroke="var(--card)" stroke-width="2" />
+                <rect x="65" y="54" width="215" height="36" rx="6" fill="var(--card)" stroke="var(--chart-5)" stroke-width="1.2" />
+                <text x="74" y="70" fill="var(--foreground)" font-size="12" font-weight="700">미국 자연사박물관 (7일차 추천)</text>
+                <text x="74" y="84" fill="var(--muted-foreground)" font-size="12">공룡 화석 · 초1~고1 실내 최고</text>
+                <line x1="280" y1="74" x2="328" y2="78" stroke="var(--chart-5)" stroke-width="1.2" stroke-dasharray="3 3" />
+              </g>
+
+              <g>
+                <circle cx="378" cy="144" r="8" fill="var(--chart-2)" stroke="var(--card)" stroke-width="2" />
+                <rect x="492" y="114" width="248" height="38" rx="6" fill="var(--card)" stroke="var(--border)" />
+                <text x="500" y="130" fill="var(--foreground)" font-size="12" font-weight="700">센트럴파크 남단 · 5번가 (6일차)</text>
+                <text x="500" y="145" fill="var(--muted-foreground)" font-size="12">플라자호텔·애플스토어 / 인근 FAO슈워츠</text>
+                <line x1="387" y1="142" x2="492" y2="134" stroke="var(--border)" stroke-width="1.2" />
+              </g>
+
+              <g>
+                <rect x="348" y="176" width="52" height="36" rx="6" fill="var(--chart-3)" fill-opacity="0.25" stroke="var(--chart-3)" stroke-width="2" />
+                <circle cx="374" cy="194" r="7" fill="var(--chart-3)" stroke="var(--card)" stroke-width="2" />
+                <rect x="492" y="168" width="248" height="50" rx="6" fill="var(--card)" stroke="var(--chart-3)" stroke-width="1.5" />
+                <text x="500" y="184" fill="var(--foreground)" font-size="12" font-weight="700">타임스퀘어 · 맨해튼 호텔 1박</text>
+                <text x="500" y="199" fill="var(--muted-foreground)" font-size="12">도보 1~5분권 힐튼·하얏트 4곳 중 1곳</text>
+                <text x="500" y="213" fill="var(--muted-foreground)" font-size="12">7일차 짐 보관 후 20:00 로비 집결</text>
+                <line x1="400" y1="194" x2="492" y2="194" stroke="var(--chart-3)" stroke-width="1.5" />
+              </g>
+
+              <g>
+                <circle cx="326" cy="218" r="8" fill="var(--chart-2)" stroke="var(--card)" stroke-width="2" />
+                <rect x="35" y="196" width="215" height="38" rx="6" fill="var(--card)" stroke="var(--border)" />
+                <text x="44" y="212" fill="var(--foreground)" font-size="12" font-weight="700">허드슨 야드 · 엣지 & 베슬 (6일차)</text>
+                <text x="44" y="227" fill="var(--muted-foreground)" font-size="12">야외 전망대 & 랜드마크 입장 포함</text>
+                <line x1="250" y1="216" x2="318" y2="218" stroke="var(--border)" stroke-width="1.2" />
+              </g>
+
+              <g>
+                <circle cx="322" cy="272" r="8" fill="var(--chart-2)" stroke="var(--card)" stroke-width="2" />
+                <rect x="20" y="260" width="232" height="50" rx="6" fill="var(--card)" stroke="var(--border)" />
+                <text x="29" y="276" fill="var(--foreground)" font-size="12" font-weight="700">하이라인 · 리틀아일랜드 · 첼시마켓</text>
+                <text x="29" y="291" fill="var(--muted-foreground)" font-size="12">6일차 자유중식 + 스타벅스 리저브</text>
+                <text x="29" y="305" fill="var(--muted-foreground)" font-size="12">(랍스터롤·타코 등 가족 취향대로)</text>
+                <line x1="252" y1="278" x2="314" y2="272" stroke="var(--border)" stroke-width="1.2" />
+              </g>
+
+              <g>
+                <circle cx="370" cy="352" r="7" fill="var(--chart-5)" stroke="var(--card)" stroke-width="2" />
+                <rect x="492" y="318" width="248" height="50" rx="6" fill="var(--card)" stroke="var(--chart-5)" stroke-width="1.2" />
+                <text x="500" y="334" fill="var(--foreground)" font-size="12" font-weight="700">소호 · 월가 · 브루클린 덤보 (7일차 추천)</text>
+                <text x="500" y="349" fill="var(--muted-foreground)" font-size="12">6일차 차창 경유 → 7일차 고1·중1 쇼핑</text>
+                <text x="500" y="363" fill="var(--muted-foreground)" font-size="12">및 브루클린 브리지 산책 코스로 인기</text>
+                <line x1="378" y1="352" x2="492" y2="344" stroke="var(--chart-5)" stroke-width="1.2" stroke-dasharray="3 3" />
+              </g>
+
+              <g>
+                <circle cx="348" cy="398" r="8" fill="var(--chart-2)" stroke="var(--card)" stroke-width="2" />
+                <rect x="32" y="408" width="198" height="40" rx="6" fill="var(--card)" stroke="var(--border)" />
+                <text x="41" y="424" fill="var(--foreground)" font-size="12" font-weight="700">자유의 여신상 유람선 (6일차)</text>
+                <text x="41" y="439" fill="var(--muted-foreground)" font-size="12">승선 관람 (섬 하선 X · 방한 필수)</text>
+              </g>
+            </svg>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)]">
+            💡 <strong class="text-[var(--foreground)]">7일차 자유일정 동선 팁:</strong> 호텔에 짐을 맡긴 뒤 오전 <strong class="text-[var(--foreground)]">자연사박물관(실내)</strong> → 점심 → 오후 <strong class="text-[var(--foreground)]">소호/5번가·레고스토어·FAO 슈워츠</strong> → 18시 석식 후 <strong class="text-[var(--foreground)]">20:00 호텔 로비 집결</strong> 코스가 초1~고1 모두 만족도가 높습니다.
+          </p>
+        </div>
+
+        <!-- Google Maps Direct Buttons -->
+        <div class="pt-2 border-t border-[var(--border)] flex flex-wrap gap-2">
+          <a href="https://www.google.com/maps/dir/Newark+Liberty+International+Airport,+Newark,+NJ/Washington,+DC/Harrisburg,+PA/Niagara+Falls,+ON,+Canada/Woodbury+Common+Premium+Outlets,+Central+Valley,+NY/Times+Square,+New+York,+NY/Newark+Liberty+International+Airport,+Newark,+NJ" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] hover:opacity-80 transition">
+            🗺️ 구글지도: 미동부 전체
+          </a>
+          <a href="https://www.google.com/maps/dir/Battery+Park,+New+York,+NY/Chelsea+Market,+New+York,+NY/Little+Island,+New+York,+NY/High+Line,+New+York,+NY/Edge,+Hudson+Yards,+New+York,+NY/Times+Square,+New+York,+NY/Central+Park+South,+New+York,+NY" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] hover:opacity-80 transition">
+            🗺️ 구글지도: 6일차 맨해튼
+          </a>
+          <a href="https://www.google.com/maps/dir/Times+Square,+New+York,+NY/American+Museum+of+Natural+History,+New+York,+NY/FAO+Schwarz,+Rockefeller+Plaza,+New+York,+NY/SoHo,+New+York,+NY/DUMBO,+Brooklyn,+NY" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] hover:opacity-80 transition">
+            🗺️ 구글지도: 7일차 자유추천
+          </a>
+        </div>
+      </div>
+
+      <!-- Day Detail Panel -->
+      <div class="lg:col-span-5 space-y-3">
+        <div id="detail-panel" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3"></div>
+
+        <!-- Quick Bus Load Summary -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+          <h3 class="text-xs font-semibold text-[var(--muted-foreground)] uppercase tracking-wider">일차별 버스 이동 강도 (초1 기준)</h3>
+          <div class="space-y-1.5 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <span>2일차 (뉴저지→워싱턴→해리스버그)</span>
+              <span class="px-2 py-0.5 rounded-full font-medium" style="background:color-mix(in srgb, var(--warning) 18%, transparent); color:var(--warning)">약 6.5시간</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span>3일차 (해리스버그→나이아가라)</span>
+              <span class="px-2 py-0.5 rounded-full font-medium" style="background:color-mix(in srgb, var(--error) 18%, transparent); color:var(--error)">약 6시간</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span>4일차 (나이아가라 자유 선택 시)</span>
+              <span class="px-2 py-0.5 rounded-full font-medium" style="background:color-mix(in srgb, var(--success) 18%, transparent); color:var(--success)">이동 거의 없음</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span>5일차 (나이아가라→우드버리→뉴저지)</span>
+              <span class="px-2 py-0.5 rounded-full font-medium" style="background:color-mix(in srgb, var(--warning) 18%, transparent); color:var(--warning)">약 5.5시간+</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span>6~7일차 (맨해튼 투어 + 전일 자유)</span>
+              <span class="px-2 py-0.5 rounded-full font-medium" style="background:color-mix(in srgb, var(--success) 18%, transparent); color:var(--success)">시내 위주 / 자유</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const dayData = {
+      all: {
+        badge: '전체 일정 요약 · 2027.02.12(금) ~ 02.20(토)',
+        title: '뉴욕 중심 미동부 · 나이아가라 6박 9일',
+        route: '인천 → 뉴왁(뉴저지) → 워싱턴 D.C. → 해리스버그 → 나이아가라(2박) → 우드버리 아울렛 → 맨해튼(1박+자유) → 인천',
+        bus: '장거리 이동 3일 (2·3·5일차) + 휴식/자유 3일 (4·6·7일차)',
+        hotel: '뉴저지 힐튼계열 2박 + 해리스버그 1박 + 나이아가라 하얏트 폭포뷰 2연박 + 맨해튼 시내 1박',
+        meals: '불포함 자유식 5회 (5일차 석식, 6일차 중식, 7일차 조·중·석)',
+        spots: [
+          '2일차: 워싱턴 D.C. (스미소니언 자연사박물관, 링컨기념관, 백악관 외부)',
+          '3~4일차: 나이아가라 폭포 (테이블락, 동계 씨닉터널, 폭포뷰 2연박, 4일차 자유 vs 토론토 택1)',
+          '5일차: 우드버리 프리미엄 아울렛 (자유쇼핑 3시간)',
+          '6일차: 맨해튼 종일 투어 (자유의 여신상 유람선, 엣지 전망대, 베슬, 첼시마켓, 하이라인, 리틀아일랜드, 센트럴파크) + 맨해튼 1박',
+          '7일차: 뉴욕 전일 자유일정 (20:00 호텔 로비 집결 → 23:15 뉴왁 출국)'
+        ],
+        tip: '위 일차 버튼을 클릭하면 날짜별 이동 경로가 지도에 강조됩니다.'
+      },
+      '1': {
+        badge: '1일차 · 02.12(금)',
+        title: '인천 출발 → 뉴왁(EWR) 도착 · 뉴저지 휴식',
+        route: '인천공항 21:40 출발 [YP131] → 뉴왁공항 21:15 도착 → 뉴저지 호텔 이동',
+        bus: '공항 → 뉴저지 호텔 (약 40~50분)',
+        hotel: 'Embassy Suites by Hilton Somerset 또는 Hilton East Brunswick 동급 (뉴저지)',
+        meals: '기내식 + 도착 후 석식(도시락)',
+        spots: [
+          '에어프레미아 직항 탑승 (인솔자 미동행, 인천공항 개별 수속)',
+          '뉴왁 공항 도착 후 현지 가이드 미팅 및 호텔 체크인'
+        ],
+        tip: '금요일 밤 출발이라 도착하면 현지 금요일 밤입니다. 바로 취침해 시차 적응을 시작하기 좋습니다.'
+      },
+      '2': {
+        badge: '2일차 · 02.13(토)',
+        title: '워싱턴 D.C. 시내관광 → 해리스버그 숙박',
+        route: '뉴저지 → 워싱턴 D.C. (약 4.5시간) → 해리스버그 (약 2시간)',
+        bus: '총 약 6.5시간 (장거리 1일째)',
+        hotel: 'Hampton Inn Harrisburg 또는 동급',
+        meals: '조: 호텔식 / 중: 그랜드뷔페 / 석: 골든코랄 미국식 뷔페',
+        spots: [
+          '스미소니언 자연사 박물관 (실내 관람 · 아이들 흥미 높음)',
+          '링컨 기념관, 한국전 참전용사 기념비',
+          '백악관 외부, 국회의사당, 제퍼슨 기념관 (차창)'
+        ],
+        tip: '워싱턴은 서울보다 2~3℃ 온화하지만 내셔널 몰은 바람이 붑니다. 중·석식 모두 뷔페라 5인 가족 취향 맞추기 편합니다.'
+      },
+      '3': {
+        badge: '3일차 · 02.14(일)',
+        title: '해리스버그 → 나이아가라 폭포 (캐나다측)',
+        route: '해리스버그 → 캐나다 국경 통과 → 나이아가라 폭포 (약 6시간)',
+        bus: '약 6시간 (장거리 2일째 · 가장 긴 단일 이동)',
+        hotel: 'Hyatt Regency Niagara Falls Fallsview (폭포뷰 2연박 시작)',
+        meals: '조: 호텔식 / 중: 한식/현지식 / 석: 한식',
+        spots: [
+          '테이블 락 포인트 (나이아가라 폭포 근접 감상)',
+          '나이아가라 야간 조명 & 미디어 파사드',
+          '아담백경 수력발전소 · 세계에서 가장 작은 교회 (차창)'
+        ],
+        tip: '나이아가라는 물보라+바람으로 체감 영하 10℃ 이하입니다. 방한화·장갑·핫팩 필수! 객실 안에서 폭포 야경을 편하게 보세요.'
+      },
+      '4': {
+        badge: '4일차 · 02.15(월)',
+        title: '나이아가라 씨닉터널 + [택1] 폭포 자유 vs 토론토',
+        route: '오전 나이아가라 관광 → 오후 [폭포 자유일정] OR [토론토 시내관광]',
+        bus: '자유 선택 시 이동 거의 없음 (토론토 선택 시 왕복 약 3~4시간)',
+        hotel: 'Hyatt Regency Niagara Falls Fallsview (폭포뷰 2연박째)',
+        meals: '조: 호텔식 / 중: 현지식 / 석: 한식',
+        spots: [
+          '동계 씨닉터널(Journey Behind the Falls) 감상',
+          'REIF 와이너리 아이스와인 시음',
+          '[추천] 나이아가라 자유일정: 호텔 수영장·클리프턴 힐·폭포 산책',
+          '[선택2] 토론토 시내: 구/신시청, 세인트로렌스 마켓, 토론토대·CN타워(옵션)'
+        ],
+        tip: '초1 아이가 있는 5인 가족은 4일차에 토론토 대신 "나이아가라 자유일정"으로 체력을 회복하는 것을 강력 추천합니다.'
+      },
+      '5': {
+        badge: '5일차 · 02.16(화)',
+        title: '나이아가라 → 우드버리 아울렛 → 뉴저지',
+        route: '나이아가라 → 미국 국경 통과 → 우드버리 아울렛 (약 5.5시간) → 뉴저지',
+        bus: '약 5.5시간+ (장거리 마지막 날)',
+        hotel: 'Embassy Suites by Hilton Somerset 또는 Hilton East Brunswick 동급 (뉴저지)',
+        meals: '조: 호텔식 / 중: 현지식 / 석: 아울렛 자유식 (불포함)',
+        spots: [
+          '우드버리 커먼 프리미엄 아울렛 자유쇼핑 (약 3시간)',
+          '나이키·폴로·노스페이스·코치 등 가족 의류·신발 쇼핑'
+        ],
+        tip: '아울렛은 야외형이라 춥습니다. 미리 가고 싶은 매장 3~4곳만 지도에 찍어두면 3시간을 알차게 쓸 수 있습니다.'
+      },
+      '6': {
+        badge: '6일차 · 02.17(수)',
+        title: '맨해튼 핵심 종일 투어 + 맨해튼 시내 1박',
+        route: '뉴저지 → 맨해튼 전일 관광 → 타임스퀘어 인근 호텔 체크인',
+        bus: '시내 구간 이동 (장거리 이동 없음)',
+        hotel: '맨해튼 타임스퀘어 도보권 힐튼·하얏트 4곳 중 1곳',
+        meals: '조: 호텔식 / 중: 첼시마켓 자유식 (불포함) / 석: 한식',
+        spots: [
+          '자유의 여신상 유람선 탑승 (섬 하선 X)',
+          '첼시마켓 자유중식 & 스타벅스 리저브 로스터리',
+          '허드슨 야드 엣지(EDGE) 전망대 & 베슬(Vessel) 입장 포함',
+          '하이라인 파크 · 리틀 아일랜드 · 센트럴파크 남단(플라자·애플스토어)',
+          '소호·차이나타운·월스트리트 황소상 (차창)'
+        ],
+        tip: '저녁에 맨해튼 호텔에 묵으므로 체크인 후 타임스퀘어 야경을 가족끼리 걸어서 구경하기 최고입니다!'
+      },
+      '7': {
+        badge: '7일차 · 02.18(목) → 02.20(토) 귀국',
+        title: '뉴욕 전일 자유일정 → 뉴왁(EWR) 23:15 출국',
+        route: '오전 체크아웃(짐 보관) → 뉴욕 전일 자유 → 20:00 로비 집결 → 공항',
+        bus: '자유시간 중 버스 없음 · 20:00 공항 이동(약 40~50분)',
+        hotel: '기내박 (8일차 날짜변경선 통과 → 9일차 02.20 토 04:55 인천 도착)',
+        meals: '조·중·석 모두 자유식 (불포함) + 기내식',
+        spots: [
+          '가족 추천 ①: 미국 자연사박물관 (실내·공룡 화석, 초1~고1 모두 만족)',
+          '가족 추천 ②: 록펠러센터 레고스토어 · FAO 슈워츠 장난감 백화점',
+          '가족 추천 ③: 소호 쇼핑 · 브루클린 브리지 & 덤보 포토스팟',
+          '20:00 호텔 로비 엄수 집결 → 가이드 차량으로 뉴왁공항 이동'
+        ],
+        tip: '오전 체크아웃 시 호텔 벨데스크에 5인 캐리어를 맡기고(팁 가방당 $2~3) 가볍게 다니세요.'
+      }
+    };
+
+    function renderDetail(day) {
+      const d = dayData[day];
+      document.getElementById('detail-panel').innerHTML = `
+        <div class="space-y-2.5">
+          <div class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--accent)] text-[var(--foreground)]">${d.badge}</div>
+          <h2 class="text-base font-bold leading-snug">${d.title}</h2>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${d.route}</p>
+          <div class="grid grid-cols-1 gap-2 pt-2 border-t border-[var(--border)] text-xs">
+            <div class="flex gap-2"><span class="font-semibold text-[var(--muted-foreground)] shrink-0 w-12">이동</span><span>${d.bus}</span></div>
+            <div class="flex gap-2"><span class="font-semibold text-[var(--muted-foreground)] shrink-0 w-12">숙소</span><span>${d.hotel}</span></div>
+            <div class="flex gap-2"><span class="font-semibold text-[var(--muted-foreground)] shrink-0 w-12">식사</span><span>${d.meals}</span></div>
+          </div>
+          <div class="pt-2 border-t border-[var(--border)] space-y-1.5">
+            <div class="text-xs font-semibold text-[var(--muted-foreground)]">주요 방문지</div>
+            <ul class="space-y-1 text-xs leading-relaxed list-disc pl-4">
+              ${d.spots.map(s => `<li>${s}</li>`).join('')}
+            </ul>
+          </div>
+          <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs leading-relaxed">
+            <strong class="text-[var(--foreground)]">가족 팁:</strong> <span class="text-[var(--muted-foreground)]">${d.tip}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateMapHighlight(day) {
+      document.querySelectorAll('#eastcoast-svg .route-path').forEach(el => {
+        const days = (el.getAttribute('data-days') || '').split(',');
+        const active = day === 'all' || days.includes(day);
+        el.style.opacity = active ? '1' : '0.15';
+        if (el.tagName === 'path') {
+          el.classList.toggle('animated-route', day !== 'all' && days.includes(day));
+        }
+      });
+      document.querySelectorAll('#eastcoast-svg .stop-node').forEach(el => {
+        const days = (el.getAttribute('data-days') || '').split(',');
+        el.style.opacity = (day === 'all' || days.includes(day)) ? '1' : '0.25';
+      });
+    }
+
+    function selectDay(day) {
+      document.querySelectorAll('.day-pill').forEach(btn => {
+        btn.setAttribute('data-active', btn.getAttribute('data-day') === day ? 'true' : 'false');
+      });
+      renderDetail(day);
+      updateMapHighlight(day);
+    }
+
+    function switchView(view) {
+      const isEast = view === 'eastcoast';
+      document.getElementById('view-eastcoast').classList.toggle('hidden', !isEast);
+      document.getElementById('view-manhattan').classList.toggle('hidden', isEast);
+      document.getElementById('btn-eastcoast').setAttribute('data-active', isEast ? 'true' : 'false');
+      document.getElementById('btn-manhattan').setAttribute('data-active', !isEast ? 'true' : 'false');
+      document.getElementById('btn-eastcoast').classList.toggle('text-[var(--muted-foreground)]', !isEast);
+      document.getElementById('btn-manhattan').classList.toggle('text-[var(--muted-foreground)]', isEast);
+      if (!isEast) selectDay('6');
+    }
+
+    selectDay('all');
+  </script>
+</body>
+</html>
